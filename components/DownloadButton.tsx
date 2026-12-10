@@ -1,41 +1,50 @@
 "use client";
 
-import React from "react";
-import { Download, Check, Loader2 } from "lucide-react";
+import { Check, Download, Loader2 } from "lucide-react";
+
+export type DownloadPhase = "idle" | "preparing" | "started";
 
 interface DownloadButtonProps {
-  onClick: () => Promise<void>;
-  isLoading: boolean;
-  isComplete: boolean;
+  onClick: () => void;
+  phase: DownloadPhase;
+  /** What will be downloaded, e.g. "1080p MP4". */
+  label: string;
 }
 
-export function DownloadButton({ onClick, isLoading, isComplete }: DownloadButtonProps) {
+export function DownloadButton({ onClick, phase, label }: DownloadButtonProps) {
+  const preparing = phase === "preparing";
+  const started = phase === "started";
+
   return (
     <button
+      type="button"
       onClick={onClick}
-      disabled={isLoading}
-      className={`w-full mt-4 h-11 rounded font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed ${
-        isComplete
-          ? "bg-[#2A2E3A] text-[#F2F0EA]"
-          : "bg-[#C99A3D] hover:bg-[#D9A74A] active:bg-[#B88930] text-[#12141A]"
-      }`}
+      disabled={preparing}
+      aria-busy={preparing}
+      className={`press relative flex h-13 w-full items-center justify-center gap-2.5 overflow-hidden rounded-lg text-sm font-semibold disabled:cursor-wait ${
+        started
+          ? "bg-line-strong text-paper"
+          : "bg-gold text-ink hover:bg-gold-hot active:bg-gold-press"
+      } ${preparing ? "sweep opacity-90" : ""}`}
     >
-      {isLoading ? (
-        <>
-          <Loader2 className="animate-spin" size={16} />
-          <span>Processing download...</span>
-        </>
-      ) : isComplete ? (
-        <>
-          <Check size={16} />
-          <span>Download started</span>
-        </>
-      ) : (
-        <>
-          <Download size={16} />
-          <span>Download file</span>
-        </>
-      )}
+      <span key={phase} className="pop-in flex items-center gap-2.5">
+        {preparing ? (
+          <>
+            <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+            Preparing your file
+          </>
+        ) : started ? (
+          <>
+            <Check size={17} aria-hidden="true" />
+            Download started
+          </>
+        ) : (
+          <>
+            <Download size={17} aria-hidden="true" />
+            Download {label}
+          </>
+        )}
+      </span>
     </button>
   );
 }

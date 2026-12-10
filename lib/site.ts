@@ -24,10 +24,11 @@ export const siteConfig = {
   name: "Vidspry",
   url: getSiteUrl(),
   description:
-    "Use Vidspry to download available MP4 video, MP3 audio, and media from supported public YouTube, Instagram, TikTok, Facebook, and X links.",
+    "Free online video downloader for public YouTube, Instagram, TikTok, Facebook and X links. Save videos as MP4 or extract MP3 audio. No app, no sign-up.",
   ogImage: "/vidspry-og.png",
   githubUrl: "https://github.com/MaliAhmd",
   authorUrl: "https://www.devaalley.me/",
+  supportEmail: "support@vidspry.site",
 } as const;
 
 export function absoluteUrl(path = "/") {

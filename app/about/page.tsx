@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/components/InfoPage";
-import { createMetadata, siteConfig } from "@/lib/site";
+import { createMetadata } from "@/lib/site";
 
 export const metadata: Metadata = createMetadata({
   title: "About Vidspry - Online Video Downloader",
@@ -41,7 +41,7 @@ export default function AboutPage() {
         <p>
           We believe user privacy should never be an afterthought. Vidspry operates under strict data minimization principles:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-[#8B90A0]">
+        <ul className="list-disc space-y-2 pl-5 text-sm text-mute">
           <li><strong>No User Accounts:</strong> You never need to sign up, log in, or disclose your identity.</li>
           <li><strong>No Tracking Cookies:</strong> We do not track your browsing history or sell your activity to advertisers.</li>
           <li><strong>Zero Persistent Storage:</strong> Prepared media files exist only temporarily in transit to fulfill your download request and are automatically purged.</li>

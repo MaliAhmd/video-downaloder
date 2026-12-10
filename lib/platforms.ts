@@ -17,6 +17,8 @@ export interface PlatformConfig {
   name: string;
   slug: string;
   title: string;
+  /** Search-result title. The site name is appended by the title template. */
+  metaTitle: string;
   description: string;
   cardDescription: string;
   introduction: string;
@@ -37,6 +39,7 @@ export const platforms: readonly PlatformConfig[] = [
     name: "YouTube",
     slug: "youtube-video-downloader",
     title: "YouTube Video Downloader",
+    metaTitle: "YouTube Video Downloader – MP4 & MP3, Free Online",
     description:
       "Free online YouTube video downloader to save YouTube videos and Shorts in 1080p, 720p, MP4, and high-bitrate MP3 audio without installing software.",
     cardDescription:
@@ -151,8 +154,9 @@ export const platforms: readonly PlatformConfig[] = [
     name: "Instagram",
     slug: "instagram-video-downloader",
     title: "Instagram Video Downloader",
+    metaTitle: "Instagram Video & Reels Downloader Online",
     description:
-      "Save Instagram Reels, video posts, and Stories online in high-definition MP4. Fast, free, and no Instagram login required.",
+      "Save public Instagram Reels and video posts online in high-definition MP4. Fast, free, and no Instagram login required for public posts.",
     cardDescription:
       "Download public Instagram Reels and video posts in high quality MP4.",
     introduction:
@@ -253,6 +257,7 @@ export const platforms: readonly PlatformConfig[] = [
     name: "TikTok",
     slug: "tiktok-video-downloader",
     title: "TikTok Video Downloader",
+    metaTitle: "TikTok Video Downloader – Save TikToks Online",
     description:
       "Download TikTok videos in HD MP4 without watermarks. Free online TikTok video saver supporting mobile share links and MP3 audio.",
     cardDescription:
@@ -355,6 +360,7 @@ export const platforms: readonly PlatformConfig[] = [
     name: "Facebook",
     slug: "facebook-video-downloader",
     title: "Facebook Video Downloader",
+    metaTitle: "Facebook Video Downloader – Save Videos Online",
     description:
       "Free online Facebook video downloader to save Facebook Watch videos, public posts, and Reels in HD MP4 format.",
     cardDescription:
@@ -450,6 +456,7 @@ export const platforms: readonly PlatformConfig[] = [
     name: "X (Twitter)",
     slug: "x-video-downloader",
     title: "Twitter (X) Video Downloader",
+    metaTitle: "Twitter (X) Video Downloader – Videos & GIFs",
     description:
       "Save Twitter and X videos in HD MP4 and convert Twitter GIFs to video. Fast, free online X video downloader supporting all devices.",
     cardDescription:

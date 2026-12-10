@@ -1,26 +1,33 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { ViewTransition } from "react";
 import { Instrument_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { platforms } from "@/lib/platforms";
 import { siteConfig } from "@/lib/site";
 
 const instrumentSans = Instrument_Sans({
-  variable: "--font-sans",
+  variable: "--font-instrument",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-mono",
+  variable: "--font-geist-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#12141A",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Free Online Video & Audio Downloader | Vidspry",
+    default: "Vidspry – Free Online Video & Audio Downloader (MP4, MP3)",
     template: "%s | Vidspry",
   },
   description: siteConfig.description,
@@ -54,7 +61,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: siteConfig.name,
     locale: "en_US",
-    title: "Free Online Video & Audio Downloader | Vidspry",
+    title: "Vidspry – Free Online Video & Audio Downloader (MP4, MP3)",
     description: siteConfig.description,
     url: siteConfig.url,
     images: [{
@@ -66,11 +73,13 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Online Video & Audio Downloader | Vidspry",
+    title: "Vidspry – Free Online Video & Audio Downloader (MP4, MP3)",
     description: siteConfig.description,
     images: [siteConfig.ogImage],
   },
 };
+
+const platformLinks = platforms.map(({ key, name, slug }) => ({ key, name, slug }));
 
 export default function RootLayout({
   children,
@@ -78,15 +87,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${instrumentSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-screen bg-[#12141A] text-[#F2F0EA] font-sans antialiased selection:bg-[#C99A3D] selection:text-[#12141A]">
+    // `js` is added before first paint so scroll-reveal styles only apply when scripts can run.
+    <html lang="en" className={`${instrumentSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
+      <body className="min-h-screen bg-ink font-sans text-paper antialiased">
         <div className="flex min-h-screen flex-col">
-          <Navbar />
-          {children}
+          <Navbar platformLinks={platformLinks} />
+          <ViewTransition>{children}</ViewTransition>
           <Footer />
         </div>
       </body>
     </html>
   );
 }
-

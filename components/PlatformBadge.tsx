@@ -1,31 +1,29 @@
-"use client";
-
 import { PlatformIcon } from "./PlatformIcon";
 
 interface PlatformBadgeProps {
   platform: string;
   className?: string;
-  animate?: boolean;
 }
 
-const PLATFORMS: Record<string, { name: string; iconKey: string }> = {
-  youtube: { name: "YouTube", iconKey: "youtube" },
-  instagram: { name: "Instagram", iconKey: "instagram" },
-  tiktok: { name: "TikTok", iconKey: "tiktok" },
-  facebook: { name: "Facebook", iconKey: "facebook" },
-  twitter: { name: "X", iconKey: "x" },
-  x: { name: "X", iconKey: "x" },
-  unknown: { name: "URL", iconKey: "unknown" },
+const NAMES: Record<string, string> = {
+  youtube: "YouTube",
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  facebook: "Facebook",
+  twitter: "X",
+  x: "X",
 };
 
-export function PlatformBadge({ platform, className }: PlatformBadgeProps) {
-  const p = PLATFORMS[platform.toLowerCase()] || PLATFORMS.unknown;
+export function PlatformBadge({ platform, className = "" }: PlatformBadgeProps) {
+  const key = platform.toLowerCase();
+  const name = NAMES[key] ?? "Link";
+
   return (
-    <div
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[#2A2E3A] bg-[#161821] text-xs font-normal text-[#8B90A0] ${className || ""}`}
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-ink/80 py-1 pl-2 pr-2.5 text-xs font-medium text-paper backdrop-blur ${className}`}
     >
-      <PlatformIcon platform={p.iconKey} size={13} className="text-[#8B90A0]" />
-      <span>{p.name}</span>
-    </div>
+      <PlatformIcon platform={key} size={12} />
+      {name}
+    </span>
   );
 }

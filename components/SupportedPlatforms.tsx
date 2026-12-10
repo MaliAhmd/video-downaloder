@@ -1,30 +1,55 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { platforms } from "@/lib/platforms";
 import { PlatformIcon } from "./PlatformIcon";
+import { Reveal } from "./Reveal";
+import { SectionHeading } from "./SectionHeading";
 
 export function SupportedPlatforms() {
   return (
-    <section id="platforms" className="border-b border-[#2A2E3A]">
-      <div className="mx-auto w-full max-w-5xl scroll-mt-20 px-6 py-14">
-        <h2 className="text-xl font-semibold tracking-tight text-[#F2F0EA] mb-6">
-          Supported platforms
-        </h2>
-        
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {platforms.map((p) => (
-            <Link
-              key={p.key}
-              href={`/${p.slug}`}
-              className="rounded-md border border-[#2A2E3A] bg-[#1B1E27] p-4 transition-colors hover:border-[#C99A3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C99A3D]"
-            >
-              <div className="w-8 h-8 rounded border border-[#2A2E3A] bg-[#161821] flex items-center justify-center text-[#8B90A0] mb-3">
-                <PlatformIcon platform={p.key} size={16} />
-              </div>
-              <h3 className="text-sm font-medium text-[#F2F0EA] mb-1">{p.name}</h3>
-              <p className="text-xs text-[#8B90A0] leading-relaxed">{p.cardDescription}</p>
-            </Link>
+    <section id="platforms" className="py-20 sm:py-28">
+      <div className="wrap">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Platforms"
+            title="Download From Your Favorite Platforms"
+            description="Open a focused guide for the platform you are using, with relevant steps and troubleshooting."
+          />
+        </Reveal>
+
+        <ul className="mt-12 border-t border-line">
+          {platforms.map((platform, index) => (
+            <Reveal as="li" key={platform.key} delay={index * 70}>
+              <Link
+                href={`/${platform.slug}`}
+                className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-1 border-b border-line py-6 transition-colors active:bg-surface/60 sm:gap-x-8 sm:py-8"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-mute transition-[color,border-color,background-color,transform] duration-300 group-hover:border-gold group-hover:bg-gold/10 group-hover:text-gold sm:h-14 sm:w-14">
+                  <PlatformIcon platform={platform.key} size={22} />
+                </span>
+
+                <span className="block min-w-0 transition-transform duration-500 ease-out-expo group-hover:translate-x-1.5">
+                  <span className="block text-xl font-semibold tracking-[-0.025em] text-paper sm:text-3xl">
+                    {platform.title}
+                  </span>
+                  <span className="mt-1.5 block max-w-xl text-pretty text-sm leading-6 text-mute sm:text-[15px]">
+                    {platform.cardDescription}
+                  </span>
+                </span>
+
+                <span className="flex items-center gap-2 text-sm text-mute transition-colors group-hover:text-gold">
+                  <span className="hidden sm:inline">Open {platform.name} downloader</span>
+                  <span className="sr-only sm:hidden">Open {platform.name} downloader</span>
+                  <ArrowUpRight
+                    size={20}
+                    aria-hidden="true"
+                    className="transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </span>
+              </Link>
+            </Reveal>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

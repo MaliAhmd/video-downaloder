@@ -41,13 +41,13 @@ export default function CopyrightPage() {
         <p>
           In accordance with the Digital Millennium Copyright Act (17 U.S.C. § 512), if you believe that content accessible through or referenced by Vidspry infringes upon your copyright, you or your authorized agent may send a written notification to our designated copyright agent at:
         </p>
-        <div className="rounded-md border border-[#2A2E3A] bg-[#1B1E27] p-4 text-xs font-mono text-[#C99A3D]">
+        <div className="rounded-md border border-line bg-surface p-4 text-xs font-mono text-gold">
           Email: dmca@vidspry.site
         </div>
         <p className="mt-4">
           To be effective under 17 U.S.C. § 512(c)(3), your notification must include substantially the following:
         </p>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-[#8B90A0]">
+        <ul className="list-disc space-y-2 pl-5 text-sm text-mute">
           <li>A physical or electronic signature of a person authorized to act on behalf of the owner of an exclusive right that is allegedly infringed.</li>
           <li>Identification of the copyrighted work claimed to have been infringed, or, if multiple works are covered by a single notification, a representative list of such works.</li>
           <li>Identification of the material that is claimed to be infringing or to be the subject of infringing activity, including the exact URL(s) on Vidspry where the material or feature is located.</li>

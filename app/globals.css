@@ -1,74 +1,463 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+
+@theme inline {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
 @theme {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Surfaces, darkest to lightest */
+  --color-deep: #0e1015;
+  --color-ink: #12141a;
+  --color-well: #161821;
+  --color-surface: #1b1e27;
 
-  --color-bg-base: #12141A;
-  --color-bg-surface: #1B1E27;
-  --color-bg-inset: #0E1015;
-  --color-border-hairline: #2A2E3A;
-  --color-border-subtle: #373C4B;
-  --color-text-primary: #F2F0EA;
-  --color-text-muted: #8B90A0;
-  --color-accent: #C99A3D;
-  --color-accent-hover: #D9A74A;
-  --color-status-error: #D9534F;
-  --color-status-error-bg: #1E1517;
-  --color-status-error-border: #4A201A;
+  /* Lines */
+  --color-line: #2a2e3a;
+  --color-line-strong: #3a3f4f;
+
+  /* Text */
+  --color-paper: #f2f0ea;
+  --color-mute: #8f94a5;
+
+  /* Accent */
+  --color-gold: #c99a3d;
+  --color-gold-hot: #d9a74a;
+  --color-gold-press: #b88930;
+
+  /* Status */
+  --color-danger: #e5706b;
+  --color-danger-bg: #1e1517;
+  --color-danger-line: #4a201a;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-:root {
-  --bg-base: #12141A;
-  --bg-surface: #1B1E27;
-  --bg-inset: #0E1015;
-  --border-hairline: #2A2E3A;
-  --border-subtle: #373C4B;
-  --text-primary: #F2F0EA;
-  --text-muted: #8B90A0;
-  --accent: #C99A3D;
-  --accent-hover: #D9A74A;
-}
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
 
 @layer base {
-  * {
-    border-color: #2A2E3A;
+  html {
+    background-color: var(--color-ink);
+    color-scheme: dark;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
   }
-  
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
-    background-color: #12141A;
-    color: #F2F0EA;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
     font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--color-line);
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background: #C99A3D;
-    color: #12141A;
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Layout helpers                                                      */
+/* ------------------------------------------------------------------ */
+
 @layer components {
-  .prose-shell section {
-    @apply rounded-md border border-[#2A2E3A] bg-[#1B1E27] p-5 sm:p-6;
+  .wrap {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
   }
 
-  .prose-shell h2 {
-    @apply text-lg font-semibold tracking-tight text-[#F2F0EA];
+  @media (min-width: 640px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
   }
 
-  .prose-shell p {
-    @apply mt-3 text-sm leading-7 text-[#8B90A0];
-  }
-
-  .prose-shell .callout {
-    @apply flex flex-col items-start justify-between gap-4 rounded-md border border-[#2A2E3A] bg-[#161821] p-5 sm:flex-row sm:items-center;
-  }
-
-  .prose-shell .callout p {
-    @apply mt-0 text-[#F2F0EA];
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-gold);
   }
 
   .text-link {
-    @apply rounded font-medium text-[#C99A3D] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C99A3D];
+    color: var(--color-gold);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-gold) 40%, transparent);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .text-link:hover {
+    text-decoration-color: var(--color-gold);
+  }
+
+  /* Info pages (about, contact, legal) ------------------------------- */
+  .prose-shell > section {
+    display: grid;
+    gap: 0 3rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .prose-shell > section {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+
+    .prose-shell > section > h2 {
+      grid-column: 1;
+    }
+
+    .prose-shell > section > :not(h2) {
+      grid-column: 2;
+    }
+  }
+
+  .prose-shell h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-paper);
+    margin-bottom: 0.75rem;
+  }
+
+  .prose-shell p,
+  .prose-shell li {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--color-mute);
+  }
+
+  .prose-shell p + p,
+  .prose-shell p + ul,
+  .prose-shell ul + p,
+  .prose-shell p + div,
+  .prose-shell div + p {
+    margin-top: 1rem;
+  }
+
+  .prose-shell strong {
+    color: var(--color-paper);
+    font-weight: 600;
+  }
+
+  .prose-shell .callout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border-left: 2px solid var(--color-gold);
+    background: var(--color-well);
+    padding: 1.25rem 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .prose-shell .callout {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .prose-shell .callout p {
+    color: var(--color-paper);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-5px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+/* Hero / above-the-fold entrance. Pure CSS so the H1 never waits on JS. */
+.rise {
+  animation: rise 0.8s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.fade-in {
+  animation: fade-in 0.5s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+.pop-in {
+  animation: pop-in 0.35s var(--ease-spring) both;
+}
+
+.nudge {
+  animation: nudge 0.4s ease-out;
+}
+
+/* Accent stroke that draws under the last word of a heading. */
+.hl {
+  position: relative;
+  white-space: nowrap;
+}
+
+.hl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.02em;
+  height: 0.07em;
+  min-height: 3px;
+  background: var(--color-gold);
+  border-radius: 2px;
+  transform-origin: left;
+  animation: draw 0.9s var(--ease-out-expo) 0.55s both;
+}
+
+/* Below-the-fold reveal. Content stays visible without JS: the hidden state
+   only applies once the `js` class is set on <html>. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+
+.js [data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Connector line between "how it works" steps. */
+.rail-fill {
+  transform-origin: left;
+}
+
+.js .rail-fill {
+  transform: scaleX(0);
+  transition: transform 1.4s var(--ease-out-expo) 0.25s;
+}
+
+.js [data-in] .rail-fill {
+  transform: scaleX(1);
+}
+
+/* Loading placeholder */
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-well) 30%,
+    var(--color-line) 50%,
+    var(--color-well) 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Indeterminate progress sweep inside buttons */
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  width: 40%;
+  background: color-mix(in oklab, var(--color-ink) 55%, transparent);
+  animation: sweep 1.3s var(--ease-out-expo) infinite;
+}
+
+/* Tactile press feedback for touch and mouse */
+.press {
+  transition:
+    transform 0.18s var(--ease-out-expo),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Accordion panel: animates 0fr -> 1fr so height is never hard-coded */
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s var(--ease-out-expo),
+    opacity 0.3s ease-out,
+    visibility 0s linear 0.45s;
+}
+
+.acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.45s var(--ease-out-expo),
+    opacity 0.35s ease-out 0.05s,
+    visibility 0s;
+}
+
+.acc-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Route transitions (React <ViewTransition>) */
+::view-transition-old(root) {
+  animation: fade-in 0.15s ease-in reverse both;
+}
+
+::view-transition-new(root) {
+  animation: rise 0.45s var(--ease-out-expo) both;
+}
+
+/* Respect reduced-motion: keep opacity changes, drop movement */
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .fade-in,
+  .pop-in,
+  .nudge {
+    animation-name: fade-in;
+    animation-duration: 0.3s;
+    animation-delay: 0ms;
+  }
+
+  .hl::after {
+    animation: none;
+  }
+
+  .js [data-reveal] {
+    transform: none;
+    transition-duration: 0.3s;
+    transition-delay: 0ms;
+  }
+
+  .js .rail-fill {
+    transform: none;
+    transition: none;
+  }
+
+  .shimmer,
+  .sweep::after {
+    animation: none;
+  }
+
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+
+  .acc-panel,
+  .acc-panel[data-open="true"] {
+    transition-duration: 0s;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01s;
   }
 }

@@ -4,16 +4,14 @@ import { Downloader } from "@/components/Downloader";
 import { SupportedPlatforms } from "@/components/SupportedPlatforms";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Features } from "@/components/Features";
-import { PlatformDownloaders } from "@/components/PlatformDownloaders";
-import { SupportedMedia } from "@/components/SupportedMedia";
 import { FAQ } from "@/components/FAQ";
 import { ResponsibleUse } from "@/components/ResponsibleUse";
-import { OnlineDownloaderGuide } from "@/components/OnlineDownloaderGuide";
 import { JsonLd } from "@/components/JsonLd";
+import { platforms } from "@/lib/platforms";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Free Online Video & Audio Downloader | Vidspry" },
+  title: { absolute: "Vidspry – Free Online Video & Audio Downloader (MP4, MP3)" },
   description: siteConfig.description,
   keywords: [
     "online video downloader",
@@ -29,14 +27,14 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/") },
   openGraph: {
     type: "website",
-    title: "Free Online Video & Audio Downloader | Vidspry",
+    title: "Vidspry – Free Online Video & Audio Downloader (MP4, MP3)",
     description: siteConfig.description,
     url: absoluteUrl("/"),
     siteName: siteConfig.name,
     locale: "en_US",
     images: [{ url: absoluteUrl(siteConfig.ogImage), width: 1200, height: 630, alt: "Vidspry online video and audio downloader" }],
   },
-  twitter: { card: "summary_large_image", title: "Free Online Video & Audio Downloader | Vidspry", description: siteConfig.description, images: [absoluteUrl(siteConfig.ogImage)] },
+  twitter: { card: "summary_large_image", title: "Vidspry – Free Online Video & Audio Downloader (MP4, MP3)", description: siteConfig.description, images: [absoluteUrl(siteConfig.ogImage)] },
 };
 
 const homeFaqs = [
@@ -52,6 +50,8 @@ const homeFaqs = [
   { question: "Why are some qualities unavailable?", answer: "Each source exposes a different set of streams. Vidspry can only offer compatible options detected for the submitted URL." },
 ] as const;
 
+const platformLinks = platforms.map(({ key, name, slug }) => ({ key, name, slug }));
+
 export default function Home() {
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -60,15 +60,28 @@ export default function Home() {
         "@type": "Organization",
         "@id": `${absoluteUrl("/")}#organization`,
         name: siteConfig.name,
+        alternateName: ["Vidspry Downloader", "vidspry.site"],
         url: absoluteUrl("/"),
-        logo: absoluteUrl("/vidspry-icon.png"),
+        logo: {
+          "@type": "ImageObject",
+          url: absoluteUrl("/vidspry-icon.png"),
+          width: 512,
+          height: 512,
+        },
+        founder: { "@type": "Person", name: "Muhammad Ali Ahmad", url: siteConfig.authorUrl },
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: siteConfig.supportEmail,
+          url: absoluteUrl("/contact"),
+        },
         sameAs: [siteConfig.githubUrl, siteConfig.authorUrl],
       },
       {
         "@type": "WebSite",
         "@id": `${absoluteUrl("/")}#website`,
         name: siteConfig.name,
-        alternateName: "Vidspry Downloader",
+        alternateName: ["Vidspry Downloader", "Vidspry Online Video Downloader"],
         url: absoluteUrl("/"),
         description: siteConfig.description,
         publisher: { "@id": `${absoluteUrl("/")}#organization` },
@@ -133,14 +146,15 @@ export default function Home() {
   return (
     <main className="flex-1">
       <JsonLd data={websiteJsonLd} />
-      <Hero />
-      <Downloader />
+      <Hero
+        title="Free Online Video & Audio Downloader"
+        description="Paste a supported public YouTube, Instagram, TikTok, Facebook, or X link to generate the available MP4 video, MP3 audio, and media options."
+      >
+        <Downloader platformLinks={platformLinks} />
+      </Hero>
       <SupportedPlatforms />
       <HowItWorks />
       <Features />
-      <PlatformDownloaders />
-      <SupportedMedia />
-      <OnlineDownloaderGuide />
       <FAQ items={homeFaqs} />
       <ResponsibleUse />
     </main>

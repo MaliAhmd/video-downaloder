@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PlatformPageProps): Promise<M
   if (!platform) return {};
 
   return createMetadata({
-    title: platform.key === "x" ? "Twitter (X) Video Downloader Online" : `${platform.title} Online`,
+    title: platform.metaTitle,
     description: platform.description,
     path: `/${platform.slug}`,
     keywords: platform.keywords,

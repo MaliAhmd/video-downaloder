@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { User } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CircleAlert, User } from "lucide-react";
 import { PlatformBadge } from "./PlatformBadge";
 import { FormatSelector } from "./FormatSelector";
-import { DownloadButton } from "./DownloadButton";
-import type { VideoData } from "@/lib/media";
+import { DownloadButton, type DownloadPhase } from "./DownloadButton";
+import { describeFormat, type VideoData } from "@/lib/media";
 
 interface VideoPreviewCardProps {
   data: VideoData;
@@ -14,20 +14,32 @@ interface VideoPreviewCardProps {
 
 export function VideoPreviewCard({ data, url }: VideoPreviewCardProps) {
   const [selectedFormat, setSelectedFormat] = useState(data.formats[0]?.format_id || "");
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [isComplete, setIsComplete] = useState(false);
+  const [phase, setPhase] = useState<DownloadPhase>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [seconds, setSeconds] = useState(0);
+
+  const selected = data.formats.find((format) => format.format_id === selectedFormat);
+  const label = selected ? describeFormat(selected).fullLabel : "file";
+
+  // While the server prepares the file we can't know real progress, so say so
+  // honestly and only add a note once it is clearly taking a while.
+  useEffect(() => {
+    if (phase !== "preparing") return;
+    const timer = setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => clearInterval(timer);
+  }, [phase]);
 
   const handleDownload = async () => {
-    if (!url || !selectedFormat) {
-      alert("Please select a format first");
+    if (!selected) {
+      setError("Choose a format first.");
       return;
     }
 
-    setIsDownloading(true);
-    setIsComplete(false);
+    setPhase("preparing");
+    setSeconds(0);
+    setError(null);
 
     try {
-      const selectedFormatObj = data.formats.find((format) => format.format_id === selectedFormat);
       const response = await fetch("/api/download", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -35,7 +47,7 @@ export function VideoPreviewCard({ data, url }: VideoPreviewCardProps) {
           url,
           format: selectedFormat,
           title: data.title,
-          photo_url: selectedFormatObj?.photo_url || (selectedFormatObj?.is_photo ? data.thumbnail : undefined),
+          photo_url: selected.photo_url || (selected.is_photo ? data.thumbnail : undefined),
         }),
       });
 
@@ -46,78 +58,72 @@ export function VideoPreviewCard({ data, url }: VideoPreviewCardProps) {
       }
 
       const downloadUrl = `/api/download?id=${result.fileId}&name=${encodeURIComponent(result.fileName)}`;
-      const a = document.createElement("a");
-      a.href = downloadUrl;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      
-      setIsComplete(true);
-      setTimeout(() => setIsComplete(false), 4000);
-    } catch (error: unknown) {
-      console.error("Download error:", error);
-      const message = error instanceof Error ? error.message : "Unknown error";
-      alert(`Download failed: ${message}`);
-    } finally {
-      setIsDownloading(false);
+      const anchor = document.createElement("a");
+      anchor.href = downloadUrl;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+
+      setPhase("started");
+      setTimeout(() => setPhase("idle"), 4000);
+    } catch (caught: unknown) {
+      setError(caught instanceof Error ? caught.message : "Download failed. Please try again.");
+      setPhase("idle");
     }
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-6 mt-6">
-      <div className="bg-[#1B1E27] border border-[#2A2E3A] rounded-md overflow-hidden grid grid-cols-1 md:grid-cols-5">
-        {/* Left: Media Details */}
-        <div className="md:col-span-2 p-4 bg-[#161821] border-b md:border-b-0 md:border-r border-[#2A2E3A] flex flex-col justify-between">
-          <div>
-            <div className="relative aspect-video rounded overflow-hidden border border-[#2A2E3A] mb-3 bg-[#0E1015]">
-              {/* Dynamic source-platform hosts make a native image safer than a broadly allowlisted image proxy. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={data.thumbnail}
-                alt={data.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute top-2 left-2">
-                <PlatformBadge platform={data.platform} />
-              </div>
-              {data.duration_string && (
-                <div className="absolute bottom-2 right-2 bg-[#12141A] border border-[#2A2E3A] px-1.5 py-0.5 rounded text-[11px] font-mono text-[#8B90A0]">
-                  {data.duration_string}
-                </div>
-              )}
-            </div>
-
-            <h3 className="text-sm font-semibold leading-snug text-[#F2F0EA] line-clamp-2 mb-2">
-              {data.title}
-            </h3>
+    <div className="rise mt-6 grid overflow-clip rounded-xl border border-line bg-surface md:grid-cols-[5fr_7fr]">
+      {/* Media details */}
+      <div className="flex flex-col border-b border-line bg-well p-4 sm:p-5 md:border-b-0 md:border-r">
+        <div className="relative aspect-video overflow-hidden rounded-lg border border-line bg-deep">
+          {/* Thumbnails come from arbitrary platform CDNs, so a plain <img> avoids a wide image allowlist. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={data.thumbnail}
+            alt={data.title}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute left-2.5 top-2.5">
+            <PlatformBadge platform={data.platform} />
           </div>
-
-          <div className="flex items-center gap-1.5 text-[#8B90A0] text-xs pt-2">
-            <User size={13} />
-            <span className="truncate">{data.uploader || "Unknown author"}</span>
-          </div>
+          {data.duration_string && (
+            <span className="absolute bottom-2.5 right-2.5 rounded bg-ink/85 px-1.5 py-0.5 font-mono text-[11px] text-paper backdrop-blur">
+              {data.duration_string}
+            </span>
+          )}
         </div>
 
-        {/* Right: Controls */}
-        <div className="md:col-span-3 p-4 flex flex-col justify-between">
-          <FormatSelector
-            formats={data.formats}
-            selectedId={selectedFormat}
-            onSelect={(id, ext) => {
-              setSelectedFormat(id);
-                void ext;
-            }}
-          />
+        <h3 className="mt-4 line-clamp-2 text-[15px] font-semibold leading-snug text-paper">{data.title}</h3>
 
-          <div className="pt-2">
-            <DownloadButton
-              onClick={handleDownload}
-              isLoading={isDownloading}
-              isComplete={isComplete}
-            />
-            <p className="mt-2 text-center text-[11px] text-[#8B90A0]">
-              Direct download link processed server-side
-            </p>
+        <p className="mt-auto flex items-center gap-1.5 pt-4 text-xs text-mute">
+          <User size={13} aria-hidden="true" />
+          <span className="truncate">{data.uploader || "Unknown author"}</span>
+        </p>
+      </div>
+
+      {/* Controls */}
+      <div className="flex flex-col p-4 sm:p-5">
+        <FormatSelector formats={data.formats} selectedId={selectedFormat} onSelect={setSelectedFormat} />
+
+        {/* Pinned to the bottom of the screen on phones while the card is in view. */}
+        <div className="-mx-4 mt-6 border-t border-line bg-surface/90 px-4 pb-1 pt-4 backdrop-blur max-md:sticky max-md:bottom-0 sm:-mx-5 sm:px-5 md:mt-auto md:border-0 md:bg-transparent md:pb-0 md:backdrop-blur-none">
+          <DownloadButton onClick={handleDownload} phase={phase} label={label} />
+
+          <div className="min-h-5">
+            {error ? (
+              <p role="alert" className="fade-in mt-3 flex items-start gap-2 text-xs leading-5 text-danger">
+                <CircleAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                {error}
+              </p>
+            ) : phase === "preparing" && seconds >= 6 ? (
+              <p className="fade-in mt-3 text-center text-xs text-mute">
+                Longer videos take a little more time. Keep this tab open.
+              </p>
+            ) : (
+              <p className="mt-3 text-center text-xs text-mute">Prepared on our server, then saved to your device.</p>
+            )}
           </div>
         </div>
       </div>
